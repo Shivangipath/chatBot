@@ -1,0 +1,35 @@
+version: '3.9'
+
+services:
+  chatbot:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    env_file:
+      - .env
+    environment:
+      APP_ENV: development
+      DATABASE_URL: sqlite:///./data/chatbot.db
+      INGESTION_URL: http://ingestion:8001/logs
+      APP_PORT: 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    depends_on:
+      - ingestion
+
+  ingestion:
+    build: .
+    command: uvicorn ingestion_service.app:app --host 0.0.0.0 --port 8001
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:///./data/chatbot.db
+      APP_PORT: 8001
+    ports:
+      - "8001:8001"
+    volumes:
+      - .:/app
+      - ./data:/app/data
+
